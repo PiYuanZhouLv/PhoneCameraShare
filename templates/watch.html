@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.css">
+    <script src="/static/jquery-3.6.3.js"></script>
+    <style>
+        .flip{
+            {#-moz-transform:scaleX(-1);#}
+            {#-webkit-transform:scaleX(-1);#}
+            {#-o-transform:scaleX(-1);#}
+            transform:scaleX(-1);
+        }
+        @keyframes blink {
+            0%{
+                opacity: 0;
+            }
+            50%{
+                opacity: 1;
+            }
+            100%{
+                opacity: 0;
+            }
+        }
+        .blink{
+            animation-name: blink;
+            animation-duration: 2s;
+            animation-iteration-count: infinite;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>共享：{{ name }}</h1>
+</header>
+<main>
+    <div style="text-align: center;">
+        <h3><span id="ball" style="color: yellow">◉</span><span id="status">建立连接中</span></h3>
+    </div>
+    <div style="text-align: center;">
+        <nav>
+            <a><button onclick="flip()">左右翻转</button></a>
+            <a><button onclick="exit()" style="background-color: #ef1232">返回首页</button></a>
+        </nav>
+    </div>
+    <div style="text-align: center;">
+        <img id="p" style="border-style: double; border-color: yellow"/>
+    </div>
+    <script>
+        s = new WebSocket("wss://"+window.location.host+"/watch/{{ name }}")
+        mt = ""
+        connected = false
+        call_exit = false
+        last_message = ""
+        p = $("#p").get(0)
+        b = $("#ball")
+        sta = $("#status")
+        s.onclose = (message) =>{
+            if(!call_exit){
+                alert("WebSocket异常断开，点击确定返回")
+                window.location = "/"
+            }
+        }
+        s.onmessage = (event) => {
+            if(!connected){
+                sta.text("正在分享")
+                b.get(0).style.color = "green"
+                b.addClass("blink")
+                p.style.borderColor = "green"
+            }
+            message = event.data
+            switch (message) {
+                case "pause":
+                    sta.text("分享暂停")
+                    b.get(0).style.color = "red"
+                    p.style.borderColor = "red"
+                    b.removeClass("blink")
+                    break
+                case "go on":
+                    sta.text("正在分享")
+                    b.get(0).style.color = "green"
+                    p.style.borderColor = "green"
+                    b.addClass("blink")
+                    break
+                case "over":
+                    if(!call_exit){
+                        call_exit = true
+                        alert("分享结束或发生错误，点击确定返回")
+                    }
+                    window.location = "/"
+                    break
+                default:
+                    $("#p").get(0).src = message
+                    break
+            }
+        }
+        function exit() {
+            call_exit = true
+            s.send("exit")
+            setTimeout(()=>{
+                window.location = "/"
+            }, 1000)
+        }
+        function flip() {
+            document.getElementById("p").classList.toggle("flip")
+        }
+    </script>
+</main>
+</body>
+</html>

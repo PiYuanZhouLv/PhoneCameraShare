@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>新建展台</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.css">
+</head>
+<body>
+<header>
+    <h1>新建展台</h1>
+    <nav><a href="/">返回首页</a></nav>
+</header>
+<main>
+<label>
+    展台名字：<input placeholder="空缺将随机生成名字" id="n">
+</label>
+<button onclick="create()">创建</button>
+</main>
+<script>
+    function create() {
+        n = document.getElementById("n").value
+        if(n!==""){
+            window.location = "/share/" + n
+        }else{
+            window.location = "/share/" + (Math.random()*1000).toString().split(".")[0]
+        }
+    }
+</script>
+</body>
+</html>

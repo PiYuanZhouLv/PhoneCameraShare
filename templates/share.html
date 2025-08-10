@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.css">
+    <script src="/static/jquery-3.6.3.js"></script>
+    <style>
+        @keyframes blink {
+            0%{
+                opacity: 0;
+            }
+            50%{
+                opacity: 1;
+            }
+            100%{
+                opacity: 0;
+            }
+        }
+        .blink{
+            animation-name: blink;
+            animation-duration: 2s;
+            animation-iteration-count: infinite;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>共享：{{ name }}</h1>
+</header>
+<main>
+    <div style="text-align: center;">
+        <h3><span id="ball" style="color: yellow">◉</span><span id="status">等待授权</span></h3>
+    </div>
+    <div style="text-align: center;">
+        <nav>
+            <a><button id="ps" onclick="ps()">暂停</button></a>
+            <a><button onclick="exit()" style="background-color: red">退出</button></a>
+        </nav>
+    </div>
+    <div style="text-align: center;">
+        <video autoplay playsinline id="v" style="width: 100%; border-color: green; border-style: double"></video>
+        <canvas id="p" style="display: none; border-radius: 5px; border-color: red; border-style: double"></canvas>
+    </div>
+    <script>
+        s = new WebSocket("wss://"+window.location.host+"/share/{{ name }}")
+        call_exit = false
+        s.onmessage = (message) =>{
+            if(message.data==="ERR"){
+                alert("发生错误或该频道已有共享，点击确定返回")
+                window.location = "/new"
+            }
+        }
+        s.onclose = (message) =>{
+            if(!call_exit){
+                alert("WebSocket异常断开，点击确定返回")
+                window.location = "/new"
+            }
+        }
+        started = false
+        b = $("#ball")
+        s.onopen = () => {
+            navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}})
+                .then(function(mediaStream) {
+                    document.getElementById("v").srcObject = mediaStream
+                    $("#status").text("正在分享")
+                    b.get(0).style.color = "green"
+                    b.addClass("blink")
+                    p = $("#p").get(0)
+                    v = $("#v").get(0)
+                    p.style.width = ($("#v").width()+6)+"px"
+                    p.style.height = ($("#v").height()+6)+"px"
+                    p.width = $("#v").width()
+                    p.height = $("#v").height()
+                    //r = new MediaRecorder(mediaStream)
+                    //r.ondataavailable = (event) => {
+                    //    if(!started){
+                    //        return
+                    //    }
+                    //    s.send("video")
+                    //    s.send(event.data)
+                    //    last_event = event
+                    //}
+                    //r.start(1000)
+                    //setTimeout(()=>{
+                    //    s.send(r.mimeType)
+                    //    started = true
+                    //}, 500)
+                }).catch((e)=>{alert("ERROR: "+e)})
+        }
+        paused = false
+        function ps() {
+            if(!paused){
+                paused = true
+                //p = $("#p").get(0)
+                //v = $("#v").get(0)
+                //p.style.width = $("#v").width()+"px"
+                //p.style.height = $("#v").height()+"px"
+                //p.width = $("#v").width()
+                //p.height = $("#v").height()
+                //r.stop()
+                //context = p.getContext('2d')
+                //context.drawImage(v, 0, 0, $("#v").width(), $("#v").height())
+                //s.send("img")
+                //s.send(p.toDataURL("img/png"))
+                s.send("pause")
+                $("#status").text("已暂停")
+                $("#ps").text("继续")
+                b.get(0).style.color = "red"
+                b.removeClass("blink")
+                p.style.display = ""
+                v.style.display = "none"
+            }else{
+                paused = false
+                s.send("go on")
+                //r.start(1000)
+                $("#status").text("正在分享")
+                $("#ps").text("暂停")
+                b.get(0).style.color = "green"
+                b.addClass("blink")
+                p.style.display = "none"
+                v.style.display = ""
+            }
+        }
+        context = p.getContext('2d')
+        function photo() {
+            if(paused) {
+                return
+            }
+            //r.stop()
+            p.style.width = ($("#v").width()+6)+"px"
+            p.style.height = ($("#v").height()+6)+"px"
+            p.width = $("#v").width()
+            p.height = $("#v").height()
+            context.drawImage(v, 0, 0, $("#v").width(), $("#v").height())
+            s.send(p.toDataURL("img/png"))
+        }
+        function exit() {
+            $("status").text("正在关闭……")
+            call_exit = true
+            setTimeout(()=>{
+                window.location = "/new"
+            }, 1000)
+            s.send("over")
+        }
+        setInterval(photo, 1000/30)
+    </script>
+</main>
+</body>
+</html>

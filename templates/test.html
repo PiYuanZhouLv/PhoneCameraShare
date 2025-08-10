@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .flip{
+            {#-moz-transform:scaleX(-1);#}
+            {#-webkit-transform:scaleX(-1);#}
+            {#-o-transform:scaleX(-1);#}
+            transform:scaleX(-1);
+        }
+    </style>
+</head>
+<body>
+<a href="/">《返回首页</a>
+<video id="v" autoplay controls playsinline></video>
+<button onclick="start()">开始</button>
+<button onclick="stop()">停止</button>
+<button onclick="flip()">水平翻转</button>
+<script>
+    function start() {
+        navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}})
+            .then(function(mediaStream) {
+                document.getElementById("v").srcObject = mediaStream
+            })
+    }
+    function stop() {
+        document.getElementById("v").srcObject.getTracks().forEach((track)=>{track.stop()})
+    }
+    function flip() {
+        document.getElementById("v").classList.toggle("flip")
+    }
+</script>
+</body>
+</html>

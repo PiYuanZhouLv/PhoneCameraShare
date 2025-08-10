@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>首页</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.css">
+</head>
+<body>
+<header>
+    <h1>手机展台</h1>
+    <nav>
+        <a href="new">新建展台</a>
+        <a href="test">测试</a>
+    </nav>
+</header>
+<main>
+    <h2>观看展台</h2><sub><a href="?">刷新</a></sub>
+    <ul>
+        {% for name in screens %}
+            <li>{{ name }} <a href="watch/{{ name }}">点击观看</a></li>
+        {% else %}
+            <em>还没有展台</em>
+        {% endfor %}
+    </ul>
+</main>
+<footer>
+
+</footer>
+</body>
+</html>
